@@ -16,8 +16,8 @@ const VALID_CSV = [
   "CFXParameterCH1,,KnobSlider,B010,,,,,,,,,,Fast;,",
   "CFXParameterCH2,,KnobSlider,B110,,,,,,,,,,Fast;,",
   "ChannelFader,,KnobSlider,,B011,B111,,,,,,,,Fast;,",
-  "Cue,,Button,,9025,9125,,,,9025,9125,,,Fast;Blink=500;Priority=50;,",
-  "LoopHalf,,Button,,9024,9124,,,,9024,9124,,,Fast;,",
+  "Cue,,Button,,9025,9125,,,,,,,,Fast;Blink=500;Priority=50;,",
+  "LoopHalf,,Button,,9024,9124,,,,,,,,Fast;,",
 ].join("\r\n") + "\r\n";
 
 test("validates the reviewed 15-field CustomMIDI1 contract and returns semantic summary", () => {
@@ -68,8 +68,8 @@ test("rejects invalid header and all malformed record shapes", () => {
   assert.equal(validateCustomMidiCsv(wrongFieldCount).code, "malformed-row");
 
   const unterminatedQuote = VALID_CSV.replace(
-    "LoopHalf,,Button,,9024,9124,,,,9024,9124,,,Fast;,",
-    "LoopHalf,,Button,,9024,9124,,,,9024,9124,,,\"Fast;,",
+    "LoopHalf,,Button,,9024,9124,,,,,,,,Fast;,",
+    "LoopHalf,,Button,,9024,9124,,,,,,,,\"Fast;,",
   );
   assert.equal(validateCustomMidiCsv(unterminatedQuote).code, "malformed-row");
 });
@@ -80,19 +80,35 @@ test("rejects duplicate, missing, unknown, and variant required rows", () => {
   assert.equal(validateCustomMidiCsv(duplicate).code, "duplicate-row");
 
   const missing = VALID_CSV.replace(
-    "LoopHalf,,Button,,9024,9124,,,,9024,9124,,,Fast;,\r\n",
+    "LoopHalf,,Button,,9024,9124,,,,,,,,Fast;,\r\n",
     "",
   );
   assert.equal(validateCustomMidiCsv(missing).code, "missing-required-row");
 
   const unknown = VALID_CSV.replace(
-    "LoopHalf,,Button,,9024,9124,,,,9024,9124,,,Fast;,",
+    "LoopHalf,,Button,,9024,9124,,,,,,,,Fast;,",
     "OtherControl,,Button,,,,,,,,,,,Fast;,",
   );
   assert.equal(validateCustomMidiCsv(unknown).code, "unknown-row");
 
   const variant = VALID_CSV.replace("B110", "B112");
   assert.equal(validateCustomMidiCsv(variant).code, "required-mapping-mismatch");
+});
+
+test("rejects Cue/LoopHalf LED output echoed onto the loopback input", () => {
+  // CustomMIDI1 is a loopMIDI port: anything Rekordbox sends out comes back in.
+  // An output on the input's own note makes LED updates fire Cue/LoopHalf.
+  const cueEcho = VALID_CSV.replace(
+    "Cue,,Button,,9025,9125,,,,,,",
+    "Cue,,Button,,9025,9125,,,,9025,9125,",
+  );
+  assert.equal(validateCustomMidiCsv(cueEcho).code, "required-mapping-mismatch");
+
+  const loopEcho = VALID_CSV.replace(
+    "LoopHalf,,Button,,9024,9124,,,,,,",
+    "LoopHalf,,Button,,9024,9124,,,,9024,9124,",
+  );
+  assert.equal(validateCustomMidiCsv(loopEcho).code, "required-mapping-mismatch");
 });
 
 test("failure output never reflects source token, path, or arbitrary field text", () => {

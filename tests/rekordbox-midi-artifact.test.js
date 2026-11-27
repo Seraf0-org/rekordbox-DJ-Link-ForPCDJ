@@ -51,6 +51,9 @@ test("bundled CustomMIDI1 mapping matches the reviewed rekordbox setup contract"
   assert.deepEqual(mappings.get("ChannelFader").slice(4, 6), ["B011", "B111"]);
   assert.deepEqual(mappings.get("Cue").slice(4, 6), ["9025", "9125"]);
   assert.deepEqual(mappings.get("LoopHalf").slice(4, 6), ["9024", "9124"]);
+  // No LED output: on the loopMIDI port it would echo back and fire the input.
+  assert.deepEqual(mappings.get("Cue").slice(9, 11), ["", ""]);
+  assert.deepEqual(mappings.get("LoopHalf").slice(9, 11), ["", ""]);
 });
 
 test("MIDI adapter sends the reviewed CC17 127-to-0 ramp and restores CC17 127", () => {

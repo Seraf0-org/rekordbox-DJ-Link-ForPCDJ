@@ -10,12 +10,16 @@ const REQUIRED_ROWS = Object.freeze([
 ]);
 
 const EXPECTED_HEADER = Object.freeze(["@file", "1", "CustomMIDI1"]);
+// Fields 9/10 are Rekordbox's LED output columns. CustomMIDI1 is a loopMIDI
+// port, so an output on the input's own note echoes straight back and fires
+// the control (e.g. every PLAY/PAUSE on the FLX10 triggered Cue). They must
+// stay empty.
 const EXPECTED_FIELDS = Object.freeze({
   CFXParameterCH1: Object.freeze({ 3: "B010" }),
   CFXParameterCH2: Object.freeze({ 3: "B110" }),
   ChannelFader: Object.freeze({ 4: "B011", 5: "B111" }),
-  Cue: Object.freeze({ 4: "9025", 5: "9125", 9: "9025", 10: "9125" }),
-  LoopHalf: Object.freeze({ 4: "9024", 5: "9124", 9: "9024", 10: "9124" }),
+  Cue: Object.freeze({ 4: "9025", 5: "9125", 9: "", 10: "" }),
+  LoopHalf: Object.freeze({ 4: "9024", 5: "9124", 9: "", 10: "" }),
 });
 
 const CANONICAL_STRING = [
@@ -23,8 +27,8 @@ const CANONICAL_STRING = [
   "CFXParameterCH1|B010",
   "CFXParameterCH2|B110",
   "ChannelFader|B011|B111",
-  "Cue|9025|9125|9025|9125",
-  "LoopHalf|9024|9124|9024|9124",
+  "Cue|9025|9125",
+  "LoopHalf|9024|9124",
 ].join("\n");
 
 function failure(...codes) {

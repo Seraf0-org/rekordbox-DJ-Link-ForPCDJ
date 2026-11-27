@@ -277,7 +277,9 @@ Learn/CustomMIDI1へoperatorが手動でimportします。driver、virtual MIDI�
 Elgato/Stream Deckの外部操作は自動実行せず、画面上のguided confirmationの対象です。
 カード上で案内する入力はSyndocal host、local NIC、MIDI output、adapterです。
 CSVの検証済み要点は `CFXParameterCH1=B010`、`CFXParameterCH2=B110`、
-`Cue=9025/9125`、`LoopHalf=9024/9124`です。
+`Cue=9025/9125`、`LoopHalf=9024/9124`です。CueとLoopHalfのLED出力列は空にします。
+CustomMIDI1はloopMIDIの折り返しポートなので、出力を入れるとLED更新が入力として戻り、
+FLX10のPLAY/PAUSEのたびにCueが発火します（validatorはこの出力を拒否します）。
 
 MIDI outputは、列挙された同一optionの非空device nameとsafe integer portが一致した
 場合だけ既存選択を反映します。`null`/空/boolean/数値文字列をportとしてseedせず、
